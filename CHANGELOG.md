@@ -34,6 +34,11 @@ change lands here under **Unreleased** in the same commit that makes it.
 
 ### Changed
 
+- The manager follows the editor. Turning the page in the editor selects
+  that photograph in the manager too, so leaving the editor with `Esc`, the
+  cross or a click on the manager's tab lands on the photograph last looked
+  at, scrolled into view. A selection of several photographs is left as it
+  was.
 - When the filter or the search changes, the grid scrolls to the selected
   photograph. Find one photograph of a series by searching, clear the search,
   and the photographs taken with it are around it.

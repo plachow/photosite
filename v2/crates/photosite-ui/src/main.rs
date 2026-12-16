@@ -3064,22 +3064,47 @@ impl App {
             return;
         };
 
-        let next = self.position_of(&path).and_then(|at| {
-            let last = self.count().checked_sub(1)?;
-            let to = at.saturating_add_signed(by).min(last);
-            (to != at)
-                .then(|| self.photo(to).map(|photo| photo.path.clone()))
-                .flatten()
-        });
+        let Some(at) = self.position_of(&path) else {
+            return;
+        };
+        let Some(last) = self.count().checked_sub(1) else {
+            return;
+        };
+        let to = at.saturating_add_signed(by).min(last);
+        if to == at {
+            return;
+        }
+        let Some(next) = self.photo(to).map(|photo| photo.path.clone()) else {
+            return;
+        };
 
         // The tab is retargeted, not a new one opened: paging through a
         // folder must not leave a tab per photograph behind.
-        if let Some(next) = next
-            && let Some(editor) = self.tabs.active_editor_mut()
+        if let Some(editor) = self.tabs.active_editor_mut()
             && editor.can_close()
         {
             editor.show(next);
+            self.follow_in_manager(to);
         }
+    }
+
+    /// The manager follows the editor: the tile of the photograph the page
+    /// was turned to is chosen and will be in view when the manager is next
+    /// in front, so that leaving the editor any way at all — `Esc`, the
+    /// cross, a click on the manager's tab — lands where the looking ended.
+    ///
+    /// A selection of several is left alone. Somebody built it, and turning
+    /// a page to look at its neighbours must not throw it away.
+    ///
+    /// It costs nothing while the editor is in front: the grid is not drawn
+    /// then, and the scroll waits until it is.
+    fn follow_in_manager(&mut self, at: usize) {
+        if self.selection.len() > 1 {
+            return;
+        }
+
+        self.select_only(at);
+        self.scroll_grid_to = Some(at);
     }
 
     /// `Delete` in the editor: the photograph in front goes to the recycle
@@ -3110,8 +3135,12 @@ impl App {
         self.reopen();
         match next {
             Some(next) => {
+                let at = self.position_of(&next);
                 if let Some(editor) = self.tabs.active_editor_mut() {
                     editor.show(next);
+                }
+                if let Some(at) = at {
+                    self.follow_in_manager(at);
                 }
             }
             None => {
@@ -7151,10 +7180,58 @@ mod editing {
         let ctx = egui::Context::default();
         app.select_only(1);
         app.edit(1);
-        app.page_editor(1);
         app.run("editor.close", &ctx);
         assert!(app.tabs.manager_is_active());
         assert_eq!(app.selected, Some(1));
+        assert_eq!(app.scroll_grid_to, None);
+    }
+
+    /// Turning the page in the editor moves the manager's cursor with it,
+    /// so that the tab can be left any way at all and the manager stands on
+    /// the photograph that was last looked at.
+    #[test]
+    fn the_manager_follows_the_page_turned_in_the_editor() {
+        let (mut app, _data, _photos) = culling::three();
+        let ctx = egui::Context::default();
+        app.select_only(0);
+        app.edit(0);
+        app.page_editor(1);
+        assert_eq!(app.selected, Some(1));
+        assert_eq!(app.selection.iter().copied().collect::<Vec<_>>(), [1]);
+        assert_eq!(app.scroll_grid_to, Some(1));
+
+        app.page_editor(1);
+        app.run("editor.close", &ctx);
+        assert!(app.tabs.manager_is_active());
+        assert_eq!(app.selected, Some(2));
+        assert_eq!(app.selection.iter().copied().collect::<Vec<_>>(), [2]);
+        assert_eq!(app.scroll_grid_to, Some(2));
+    }
+
+    /// A page that does not turn moves nothing: the end is the end in the
+    /// manager too.
+    #[test]
+    fn a_page_that_does_not_turn_leaves_the_manager_alone() {
+        let (mut app, _data, _photos) = culling::three();
+        app.select_only(2);
+        app.edit(2);
+        app.page_editor(1);
+        assert_eq!(app.selected, Some(2));
+        assert_eq!(app.scroll_grid_to, None);
+    }
+
+    /// A selection of several was built by somebody, and looking at its
+    /// neighbours in the editor does not throw it away.
+    #[test]
+    fn paging_leaves_a_selection_of_several_alone() {
+        let (mut app, _data, _photos) = culling::three();
+        app.select_only(0);
+        app.select_also(1);
+        app.edit(0);
+        app.page_editor(1);
+        app.page_editor(1);
+        assert_eq!(shown(&app), Some("c.jpg".to_owned()));
+        assert_eq!(app.selection.iter().copied().collect::<Vec<_>>(), [0, 1]);
         assert_eq!(app.scroll_grid_to, None);
     }
 
