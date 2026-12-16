@@ -57,7 +57,7 @@ pub fn gallery(app: &mut App, ui: &mut egui::Ui, palette: &Palette) {
     speed_wheel(ui, gallery.wheel_speed);
     theme::solid_scrollbar(ui);
 
-    egui::ScrollArea::vertical()
+    let area = egui::ScrollArea::vertical()
         .auto_shrink([false, false])
         .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
         .show_viewport(ui, |ui, viewport| {
@@ -272,6 +272,7 @@ pub fn gallery(app: &mut App, ui: &mut egui::Ui, palette: &Palette) {
                 crate::drag::start(app, index);
             }
         });
+    theme::scroll_grip(ui, &area, palette);
 }
 
 /// The tiles to have ready: the rows in view and `margin` rows either side
@@ -423,7 +424,7 @@ pub fn tree(app: &mut App, ui: &mut egui::Ui, palette: &Palette) {
     ui.visuals_mut().indent_has_left_vline = false;
     theme::solid_scrollbar(ui);
     favourites(app, ui, palette);
-    egui::ScrollArea::both()
+    let area = egui::ScrollArea::both()
         .auto_shrink([false, false])
         .show(ui, |ui| {
             let mut pick = None;
@@ -465,6 +466,7 @@ pub fn tree(app: &mut App, ui: &mut egui::Ui, palette: &Palette) {
                 app.open(folder);
             }
         });
+    theme::scroll_grip(ui, &area, palette);
 }
 
 /// The favourites, above the tree and apart from it: a row each, the name

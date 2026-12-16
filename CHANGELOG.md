@@ -39,6 +39,10 @@ change lands here under **Unreleased** in the same commit that makes it.
   cross or a click on the manager's tab lands on the photograph last looked
   at, scrolled into view. A selection of several photographs is left as it
   was.
+- The scrollbars of the manager are wider, and the handle has an edge and a
+  grip and never shrinks below what a hand can take hold of, however long
+  the folder. The details have the same scrollbar now, one that stays
+  instead of fading out.
 - When the filter or the search changes, the grid scrolls to the selected
   photograph. Find one photograph of a series by searching, clear the search,
   and the photographs taken with it are around it.

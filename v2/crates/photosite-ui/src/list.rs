@@ -23,7 +23,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, palette: &Palette) {
     let count = app.count();
     crate::grid::speed_wheel(ui, app.settings.gallery.wheel_speed);
     theme::solid_scrollbar(ui);
-    egui::ScrollArea::vertical()
+    let area = egui::ScrollArea::vertical()
         .auto_shrink([false, false])
         .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
         .show_viewport(ui, |ui, viewport| {
@@ -112,6 +112,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, palette: &Palette) {
                 crate::drag::start(app, index);
             }
         });
+    theme::scroll_grip(ui, &area, palette);
 }
 
 /// Where each column starts, from the left edge of the row.
