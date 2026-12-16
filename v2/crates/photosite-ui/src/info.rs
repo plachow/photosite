@@ -30,7 +30,8 @@ pub fn pane(app: &mut App, ui: &mut egui::Ui, palette: &Palette) {
     app.load_edits(&photo);
     let many = app.selection.len();
 
-    egui::ScrollArea::both()
+    theme::solid_scrollbar(ui);
+    let area = egui::ScrollArea::both()
         .auto_shrink([false, false])
         .show(ui, |ui| {
             ui.add_space(6.0);
@@ -63,6 +64,7 @@ pub fn pane(app: &mut App, ui: &mut egui::Ui, palette: &Palette) {
             ui.separator();
             facts(app, ui, palette, &photo);
         });
+    theme::scroll_grip(ui, &area, palette);
 }
 
 /// What somebody said about the photograph, and where they say it.

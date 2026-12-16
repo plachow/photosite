@@ -65,7 +65,8 @@ its photo's editor session, undo history included, so switching to Manager
 or to another tab never prompts to save; only closing a tab (its ✕, or Esc
 inside the editor) ends the session and asks about unsaved edits. Paging to
 the next photo inside the editor retargets the current tab rather than
-opening new ones. A photo opened twice has one tab. Rejected synonyms:
+opening new ones, and the Manager's selection follows the page — unless
+several photographs are selected there, which paging leaves alone. A photo opened twice has one tab. Rejected synonyms:
 *document*, *workspace*.
 
 **Scope** (v2: `commands::Scope`) — where a command can be given: the

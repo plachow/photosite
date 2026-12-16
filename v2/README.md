@@ -884,12 +884,12 @@ to change it. For now the tab is a viewer; the editor grows into it.
 
 | in the editor | |
 |---|---|
-| the wheel, `PageDown`, `PageUp`, the arrows | the next or the previous photograph, in the order the manager shows the folder — the same tab, retargeted, not a tab per page |
+| the wheel, `PageDown`, `PageUp`, the arrows | the next or the previous photograph, in the order the manager shows the folder — the same tab, retargeted, not a tab per page. The manager's selection follows, unless several photographs are selected there |
 | `Ctrl+PageDown`, `Ctrl+PageUp` | ten photographs on or back, stopping on the last one at either end |
 | `Ctrl` and the wheel, a drag | closer, and moved about; the same sums as the comparison |
 | a middle click, `Ctrl+F` | fills the screen and gives it back; the strip of tabs goes with it |
 | `Enter` | back to the manager, standing on this photograph: the folder opened if it has to be, the tree unfolded to it, the tile chosen and scrolled into view |
-| `Esc`, the cross on the tab | closes the tab and leaves the manager where it was |
+| `Esc`, the cross on the tab | closes the tab and leaves the manager as it is: on the photograph the pages were turned to, or where it was when none were |
 | the gallery's keys: `1`..`5`, `` ` ``, `6`..`9`, `P`, `X`, `Alt+1`..`Alt+9`, `Ctrl+L`, `Ctrl+R`, `Ctrl+C`, `Alt+C`, `Ctrl+Shift+C`, `Delete` | the same as over the grid, on the photograph in front rather than on the selection behind the tab; `Delete` moves on to the next photograph |
 
 A label comes off the way it went on: the same colour again takes it off,

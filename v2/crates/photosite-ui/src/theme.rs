@@ -229,11 +229,17 @@ fn star_points(centre: egui::Pos2, radius: f32) -> Vec<egui::Pos2> {
 /// beside a splitter: a bar that appears where a hand is already reaching
 /// for the splitter is a bar that gets grabbed instead. This one has its
 /// own strip of room, its own track, and never goes away.
+///
+/// It is as wide as a file manager's too, and its handle never shrinks
+/// below something a hand can take hold of: in a folder of five thousand
+/// photographs the toolkit's own would be twelve points of an eight-point
+/// strip. [`scroll_grip`] draws the grip on it.
 pub fn solid_scrollbar(ui: &mut egui::Ui) {
     ui.spacing_mut().scroll = egui::style::ScrollStyle {
-        bar_width: 8.0,
+        bar_width: SCROLLBAR,
+        handle_min_length: 32.0,
         bar_inner_margin: 2.0,
-        bar_outer_margin: 2.0,
+        bar_outer_margin: 0.0,
         dormant_background_opacity: 1.0,
         active_background_opacity: 1.0,
         interact_background_opacity: 1.0,
@@ -242,6 +248,73 @@ pub fn solid_scrollbar(ui: &mut egui::Ui) {
         interact_handle_opacity: 1.0,
         ..egui::style::ScrollStyle::solid()
     };
+}
+
+/// How wide the scrollbar of [`solid_scrollbar`] is.
+const SCROLLBAR: f32 = 14.0;
+
+/// Where the handle of a scrollbar stands on its track: how far from the
+/// track's start, and how long it is. Nothing when everything fits and
+/// there is nowhere to scroll.
+///
+/// The toolkit's own sums, done again: it draws the handle and does not say
+/// where, and the grip has to land on it.
+fn handle_on_track(track: f32, content: f32, offset: f32, least: f32) -> Option<(f32, f32)> {
+    let reach = content - track;
+    if reach <= 0.0 || track <= 0.0 {
+        return None;
+    }
+
+    let length = (track * track / content).max(least).min(track);
+    let from = (offset / reach).clamp(0.0, 1.0) * (track - length);
+    Some((from, length))
+}
+
+/// The grip on the handle of a vertical scrollbar: an edge around it and
+/// three short lines across its middle, the way a file manager marks the
+/// part that is taken hold of. Called after a scroll area dressed by
+/// [`solid_scrollbar`] has been shown, with what it handed back.
+///
+/// The toolkit draws the handle as a plain block barely lighter than its
+/// track. The block stays the toolkit's, lit under the mouse as before;
+/// this only draws on top of it.
+pub fn scroll_grip<R>(
+    ui: &egui::Ui,
+    area: &egui::scroll_area::ScrollAreaOutput<R>,
+    palette: &Palette,
+) {
+    let style = &ui.spacing().scroll;
+    let track = area.inner_rect;
+    let Some((from, length)) = handle_on_track(
+        track.height(),
+        area.content_size.y,
+        area.state.offset.y,
+        style.handle_min_length,
+    ) else {
+        return;
+    };
+
+    let handle = egui::Rect::from_min_size(
+        egui::pos2(track.max.x + style.bar_inner_margin, track.min.y + from),
+        Vec2::new(style.bar_width, length),
+    );
+    let painter = ui.painter();
+    painter.rect_stroke(
+        handle,
+        3,
+        egui::Stroke::new(1.0, color(palette.bevel_light)),
+        egui::StrokeKind::Inside,
+    );
+
+    let middle = handle.center();
+    let across = egui::Rangef::new(middle.x - 3.0, middle.x + 3.0);
+    for line in [-3.0, 0.0, 3.0] {
+        painter.hline(
+            across,
+            painter.round_to_pixel_center(middle.y + line),
+            egui::Stroke::new(1.0, color(palette.dim)),
+        );
+    }
 }
 
 /// Text in bold, from a font that comes in one weight: the same galley again
@@ -761,5 +834,33 @@ mod tests {
         gallery.show_captions = true;
         gallery.tile_size *= 2.0;
         assert!(tile_height(&gallery) > with);
+    }
+
+    /// The grip is drawn where the toolkit drew the handle: at the top when
+    /// nothing has been scrolled, flush with the bottom at the end, and
+    /// never shorter than a hand can take hold of.
+    #[test]
+    fn the_grip_stands_where_the_handle_is() {
+        // Half of it in view: a handle half the track long.
+        assert_eq!(handle_on_track(200.0, 400.0, 0.0, 32.0), Some((0.0, 100.0)));
+        assert_eq!(
+            handle_on_track(200.0, 400.0, 200.0, 32.0),
+            Some((100.0, 100.0))
+        );
+        assert_eq!(
+            handle_on_track(200.0, 400.0, 100.0, 32.0),
+            Some((50.0, 100.0))
+        );
+
+        // Five thousand photographs: the handle stops shrinking.
+        let (from, length) = handle_on_track(600.0, 600_000.0, 599_400.0, 32.0).unwrap();
+        assert_eq!(length, 32.0);
+        assert_eq!(from + length, 600.0);
+    }
+
+    #[test]
+    fn there_is_no_grip_when_everything_fits() {
+        assert_eq!(handle_on_track(600.0, 600.0, 0.0, 32.0), None);
+        assert_eq!(handle_on_track(600.0, 200.0, 0.0, 32.0), None);
     }
 }
